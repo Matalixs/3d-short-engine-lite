@@ -91,22 +91,22 @@ python scripts/render_video.py ejemplo_short.json --output output/demo_lite.mp4
 
 Este proyecto (Edición LITE) se distribuye bajo la **Licencia MIT**. Consulta el archivo [LICENSE](LICENSE) para conocer los términos completos.
 
-## ⚡ Edición Pro — Comercial & White-Label ($14.99 USD Lanzamiento)
+## ⚡ Edición Pro — Comercial & White-Label
 
 Desbloquea la versión completa sin límite de duración (`9:16` Shorts y `16:9` YouTube Largo), catálogo 3D procedural avanzado, personajes **Chibi-Voxel 3D**, animaciones de desarme (*exploded views*), extracción documental con OCR (`doc_parser.py`) y personalización **White-Label** total con licencia de uso comercial ilimitado.
 
-[![Obtener Edición Pro en Ko-fi](https://img.shields.io/badge/Comprar_Edición_Pro-Ko--fi_($14.99_USD_·_Primeras_15_copias)-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/s/436bd1815b)
+[![Edición Pro en Ko-fi](https://img.shields.io/badge/Edición_Pro-Ko--fi_($14.99_USD)-29ABE0?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/s/436bd1815b)
 
-> **Descarga instantánea:** Oferta de lanzamiento limitada a las primeras **15 compras** (precio regular `$24.99 USD`). El pago mediante Ko-fi (PayPal o tarjeta internacional) libera automáticamente el paquete completo `VideoEngine3D_Pro_v1.0.zip`.
+> **Licencia comercial y descarga directa:** Precio de lanzamiento de `$14.99 USD` para los primeros **15 usuarios** (precio regular `$24.99 USD`). El pago mediante Ko-fi (PayPal o tarjeta internacional) libera automáticamente el paquete completo `VideoEngine3D_Pro_v1.0.zip`.
 
 <details>
 <summary>🇪🇨 <b>¿Estás en Ecuador? Ver opción de pago local por transferencia (sin comisiones)</b></summary>
 <br>
 
-Si prefieres pagar mediante transferencia bancaria directa dentro de Ecuador (**Banco Pichincha**, **Banco Guayaquil** o **Banco del Pacífico**):
+Si prefieres realizar transferencia bancaria directa dentro de Ecuador (**Banco Pichincha**, **Banco Guayaquil** o **Banco del Pacífico**):
 
-1. Escribe al correo **`carnesincarne2@gmail.com`** con el asunto `Compra Video Engine 3D Pro`.
+1. Escribe al correo **`carnesincarne2@gmail.com`** con el asunto `Video Engine 3D Pro`.
 2. Indica el banco de tu preferencia para recibir los datos de transferencia.
-3. Una vez enviado el comprobante, recibirás el enlace privado de descarga directa en menos de 24 horas.
+3. Una vez enviado el comprobante, recibirás el enlace privado de descarga directa.
 
 </details>
