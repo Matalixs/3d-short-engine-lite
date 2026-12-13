@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>HUD Short Engine — LITE</title>
+  <style>
+    @font-face {
+      font-family: "Silkscreen";
+      src: url("../assets/fonts/Silkscreen-Regular.ttf") format("truetype");
+      font-weight: 400;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "Silkscreen";
+      src: url("../assets/fonts/Silkscreen-Bold.ttf") format("truetype");
+      font-weight: 700;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "Space Grotesk";
+      src: url("../assets/fonts/SpaceGrotesk-Variable.ttf") format("truetype");
+      font-weight: 300 700;
+      font-style: normal;
+      font-display: block;
+    }
+
+    :root {
+      --bg: #0A0E17;
+      --surface: rgba(17, 24, 39, 0.86);
+      --border: rgba(0, 245, 212, 0.28);
+      --cyan: #00F5D4;
+      --cyan-soft: rgba(0, 245, 212, 0.14);
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Space Grotesk", sans-serif;
+    }
+
+    .stage {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      background:
+        radial-gradient(circle at 50% 38%, var(--cyan-soft), transparent 54%),
+        var(--bg);
+      overflow: hidden;
+    }
+
+    .dot-backdrop {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1.5px, transparent 1.5px);
+      background-size: 28px 28px;
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    .hud-shell {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      padding: 64px 140px 360px 54px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 18px;
+      background: var(--surface);
+      border: 2px solid rgba(0, 245, 212, 0.5);
+      font-family: "Silkscreen", monospace;
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      background: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan);
+      display: inline-block;
+    }
+
+    .lvl-pill {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      font-family: "Silkscreen", monospace;
+    }
+
+    .lvl-text {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+
+    .vector-zone {
+      padding: 16px 20px;
+      background: rgba(17, 24, 39, 0.65);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .vector-header {
+      display: flex;
+      justify-content: space-between;
+      font-family: "Silkscreen", monospace;
+      font-size: 18px;
+      color: var(--muted);
+    }
+
+    .scene-tag { color: var(--cyan); font-weight: 700; }
+
+    .vector-chips { display: flex; flex-wrap: wrap; gap: 14px; }
+
+    .v-frame {
+      padding: 8px 16px;
+      background: var(--cyan-soft);
+      border: 1.5px solid var(--cyan);
+      font-size: 24px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .viewport-card {
+      position: relative;
+      flex: 1;
+      min-height: 540px;
+      background: linear-gradient(180deg, rgba(17, 24, 39, 0.92), rgba(10, 14, 23, 0.96));
+      border: 2px solid rgba(0, 245, 212, 0.35);
+      overflow: hidden;
+    }
+
+    #three-canvas { display: block; width: 100%; height: 100%; }
+
+    .viewport-overlay-top {
+      position: absolute;
+      top: 16px;
+      left: 18px;
+      right: 18px;
+      display: flex;
+      justify-content: space-between;
+      pointer-events: none;
+      font-family: "Silkscreen", monospace;
+      font-size: 16px;
+    }
+
+    .gpu-badge, .telemetry-badge {
+      padding: 6px 12px;
+      background: rgba(10, 14, 23, 0.86);
+      border: 1px solid rgba(0, 245, 212, 0.45);
+      color: var(--cyan);
+    }
+
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .bento-card {
+      padding: 16px 18px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+    }
+
+    .bento-label {
+      font-family: "Silkscreen", monospace;
+      font-size: 15px;
+      color: var(--cyan);
+      margin-bottom: 6px;
+    }
+
+    .bento-value { font-size: 32px; font-weight: 700; }
+    .bento-sub { font-size: 16px; color: var(--muted); margin-top: 4px; }
+
+    .safe-bottom {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .subtitle-box {
+      min-height: 112px;
+      padding: 18px 22px;
+      background: rgba(10, 14, 23, 0.90);
+      border: 2px solid rgba(0, 245, 212, 0.48);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .subtitle-words {
+      font-size: 40px;
+      font-weight: 700;
+      line-height: 1.2;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .sub-word.cyan { color: var(--cyan); }
+    .sub-word.speaking { transform: scale(1.06); text-shadow: 0 0 14px rgba(0, 245, 212, 0.45); }
+
+    #dot-matrix-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="dot-backdrop"></div>
+    <div class="hud-shell">
+      <header class="top-bar">
+        <div class="brand-pill">
+          <span class="brand-dot"></span>
+          <span id="brand-handle">@tu_canal</span>
+        </div>
+        <div class="lvl-pill">
+          <span class="lvl-text" id="lvl-text">LVL 01/03</span>
+        </div>
+      </header>
+
+      <section class="vector-zone">
+        <div class="vector-header">
+          <span class="scene-tag" id="scene-tag">// INIT</span>
+          <span>HUD LITE // #00F5D4</span>
+        </div>
+        <div class="vector-chips" id="vector-chips"></div>
+      </section>
+
+      <section class="viewport-card" id="viewport-card">
+        <canvas id="three-canvas"></canvas>
+        <div class="viewport-overlay-top">
+          <span class="gpu-badge" id="gpu-badge">GPU // AUTO</span>
+          <span class="telemetry-badge" id="telemetry-badge">PRIMITIVE // CUBO</span>
+        </div>
+      </section>
+
+      <section class="bento-grid" id="bento-grid"></section>
+
+      <footer class="safe-bottom">
+        <div class="subtitle-box">
+          <div class="subtitle-words" id="subtitle-words"></div>
+        </div>
+      </footer>
+    </div>
+    <canvas id="dot-matrix-overlay" width="1080" height="1920"></canvas>
+  </div>
+
+  <script src="../assets/libs/three.min.js"></script>
+  <script src="../assets/libs/gsap.min.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const CYAN = 0x00f5d4;
+      const ALLOWED_PRIMITIVES = new Set(["cubo", "placa"]);
+      const brandHandleEl = document.getElementById("brand-handle");
+      const lvlTextEl = document.getElementById("lvl-text");
+      const sceneTagEl = document.getElementById("scene-tag");
+      const vectorChipsEl = document.getElementById("vector-chips");
+      const gpuBadgeEl = document.getElementById("gpu-badge");
+      const telemetryBadgeEl = document.getElementById("telemetry-badge");
+      const bentoGridEl = document.getElementById("bento-grid");
+      const subtitleWordsEl = document.getElementById("subtitle-words");
+      const viewportCardEl = document.getElementById("viewport-card");
+      const threeCanvas = document.getElementById("three-canvas");
+      const dotCanvas = document.getElementById("dot-matrix-overlay");
+      const dotCtx = dotCanvas.getContext("2d");
+
+      const renderer = new THREE.WebGLRenderer({
+        canvas: threeCanvas,
+        antialias: true,
+        alpha: true,
+        preserveDrawingBuffer: true
+      });
+      renderer.setPixelRatio(1);
+
+      const threeScene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, 886 / 620, 0.1, 100);
+      camera.position.set(0, 0.4, 5.2);
+
+      threeScene.add(new THREE.AmbientLight(0xdbeafe, 0.7));
+      const keyLight = new THREE.DirectionalLight(CYAN, 1.35);
+      keyLight.position.set(3.5, 5.5, 4.5);
+      threeScene.add(keyLight);
+
+      const gridHelper = new THREE.GridHelper(12, 12, CYAN, 0x1e293b);
+      gridHelper.position.y = -1.6;
+      threeScene.add(gridHelper);
+
+      function buildLitePrimitive(tipo) {
+        const key = String(tipo || "cubo").toLowerCase().trim();
+        if (!ALLOWED_PRIMITIVES.has(key)) {
+          throw new Error(
+            "Edición LITE solo soporta las primitivas 'cubo' y 'placa' (recibido: '" + key + "'). " +
+            "Actualiza a la versión PRO para modelos 3D detallados, Chibi-Voxel y desarmes."
+          );
+        }
+        const root = new THREE.Group();
+        const solidMat = new THREE.MeshStandardMaterial({
+          color: 0x0f172a,
+          metalness: 0.45,
+          roughness: 0.38
+        });
+        const wireMat = new THREE.LineBasicMaterial({ color: CYAN });
+
+        if (key === "cubo") {
+          const box = new THREE.Mesh(new THREE.BoxGeometry(1.75, 1.75, 1.75), solidMat);
+          box.add(new THREE.LineSegments(new THREE.EdgesGeometry(box.geometry), wireMat));
+          const core = new THREE.Mesh(
+            new THREE.BoxGeometry(0.95, 0.95, 0.95),
+            new THREE.MeshBasicMaterial({ color: CYAN, wireframe: true })
+          );
+          root.add(box, core);
+          return {
+            group: root,
+            update: (t) => {
+              root.rotation.y = t * 0.75;
+              root.rotation.x = 0.35 + Math.sin(t * 0.9) * 0.15;
+              core.rotation.y = -t * 1.1;
+            }
+          };
+        }
+
+        const board = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.18, 2.0), solidMat);
+        board.add(new THREE.LineSegments(new THREE.EdgesGeometry(board.geometry), wireMat));
+        const plateGrid = new THREE.GridHelper(2.4, 6, CYAN, 0x0f766e);
+        plateGrid.position.y = 0.10;
+        root.add(board, plateGrid);
+        root.rotation.x = 0.48;
+        return {
+          group: root,
+          update: (t) => {
+            root.rotation.y = Math.sin(t * 0.8) * 0.55;
+            root.position.y = Math.sin(t * 1.6) * 0.10;
+          }
+        };
+      }
+
+      let state = { fps: 60, duration: 20, scenes: [], models: [], subtitles: [], activeIdx: -1 };
+
+      function escapeHtml(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      function syncViewport() {
+        const w = viewportCardEl.clientWidth || 886;
+        const h = viewportCardEl.clientHeight || 620;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      }
+
+      function init(payload) {
+        const data = payload || {};
+        if (data.handle) brandHandleEl.textContent = data.handle;
+        if (data.gpu_label) gpuBadgeEl.textContent = data.gpu_label;
+        state.fps = data.fps || 60;
+        state.duration = Math.min(30, data.duration || 20);
+        state.subtitles = Array.isArray(data.subtitles) ? data.subtitles : [];
+        state.scenes = Array.isArray(data.scenes) ? data.scenes : [];
+        state.models.forEach((m) => threeScene.remove(m.group));
+        state.models = state.scenes.map((sc) => {
+          const tipo = (sc.modelo_3d && sc.modelo_3d.tipo) || "cubo";
+          const built = buildLitePrimitive(tipo);
+          built.group.visible = false;
+          threeScene.add(built.group);
+          return built;
+        });
+        state.activeIdx = -1;
+        syncViewport();
+        renderFrame(0);
+      }
+
+      function renderFrame(tSec) {
+        const t = Math.max(0, Number(tSec) || 0);
+        let idx = 0;
+        for (let i = 0; i < state.scenes.length; i++) {
+          if (t >= state.scenes[i].start && t < state.scenes[i].end) {
+            idx = i;
+            break;
+          }
+          if (t >= state.scenes[i].end) idx = i;
+        }
+        if (idx !== state.activeIdx && state.scenes[idx]) {
+          state.activeIdx = idx;
+          const sc = state.scenes[idx];
+          const tot = String(state.scenes.length).padStart(2, "0");
+          lvlTextEl.textContent = `LVL ${String(idx + 1).padStart(2, "0")}/${tot}`;
+          sceneTagEl.textContent = `// ${sc.etiqueta || "LITE_SCENE"}`;
+          telemetryBadgeEl.textContent = `PRIMITIVE // ${((sc.modelo_3d && sc.modelo_3d.tipo) || "cubo").toUpperCase()}`;
+          const chips = Array.isArray(sc.palabras_clave_sup) ? sc.palabras_clave_sup : ["HUD LITE"];
+          vectorChipsEl.innerHTML = chips.map((c) => `<span class="v-frame">${escapeHtml(c)}</span>`).join("");
+          const cards = Array.isArray(sc.tarjetas) ? sc.tarjetas.slice(0, 2) : [];
+          bentoGridEl.innerHTML = cards.map((c) => `
+            <article class="bento-card">
+              <div class="bento-label">${escapeHtml(c.label || "INFO")}</div>
+              <div class="bento-value">${escapeHtml(c.value || "--")}</div>
+              <div class="bento-sub">${escapeHtml(c.sub || "")}</div>
+            </article>
+          `).join("");
+          gsap.fromTo(".bento-card", { y: 10, opacity: 0.3 }, { y: 0, opacity: 1, duration: 0.2, paused: true }).progress(1);
+        }
+
+        state.models.forEach((m, i) => {
+          m.group.visible = i === idx;
+          if (i === idx) m.update(t);
+        });
+        renderer.render(threeScene, camera);
+
+        const sub = state.subtitles.find((s) => t >= s.start && t <= s.end);
+        subtitleWordsEl.innerHTML = sub && Array.isArray(sub.words)
+          ? sub.words.map((w) => {
+              const cls = ["sub-word", w.style === "cyan" ? "cyan" : "", t >= w.start && t <= w.end ? "speaking" : ""].filter(Boolean).join(" ");
+              return `<span class="${cls}">${escapeHtml(w.text)}</span>`;
+            }).join("")
+          : "";
+
+        dotCtx.clearRect(0, 0, 1080, 1920);
+        if (t < 0.6) {
+          const p = t / 0.6;
+          dotCtx.fillStyle = "#0A0E17";
+          dotCtx.fillRect(0, 0, 1080, 1920);
+          dotCtx.clearRect(0, 0, 1080, Math.round(1920 * p));
+        }
+      }
+
+      window.HUDShort = { init, renderFrame };
+    })();
+  </script>
+</body>
+</html>

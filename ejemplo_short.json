@@ -1,0 +1,44 @@
+{
+  "id": "ejemplo_short_lite",
+  "titulo": "Cómo funciona un microprocesador en 20 segundos",
+  "formato": "short",
+  "duracion_max": 25,
+  "escenas": [
+    {
+      "nivel": 1,
+      "etiqueta": "BASE // ARQUITECTURA",
+      "palabras_clave_sup": ["CPU", "LÓGICA BINARIA"],
+      "modelo_3d": { "tipo": "cubo" },
+      "narracion": "Un procesador toma millones de decisiones por segundo usando solo unos y ceros dentro de su núcleo lógico.",
+      "keywords_cian": ["procesador", "decisiones", "núcleo"],
+      "tarjetas": [
+        { "label": "ESTADO", "value": "0 / 1", "sub": "Puertas binarias" },
+        { "label": "RELOJ", "value": "GHz", "sub": "Ciclos por segundo" }
+      ]
+    },
+    {
+      "nivel": 2,
+      "etiqueta": "BUS // PLACA DE DATOS",
+      "palabras_clave_sup": ["PISTAS", "MEMORIA"],
+      "modelo_3d": { "tipo": "placa" },
+      "narracion": "Cada instrucción viaja por pistas microscópicas de cobre sobre la placa hasta llegar a la memoria.",
+      "keywords_cian": ["instrucción", "pistas", "placa", "memoria"],
+      "tarjetas": [
+        { "label": "TRANSPORTE", "value": "BUS", "sub": "Datos e instrucciones" },
+        { "label": "LATENCIA", "value": "ns", "sub": "Nanosegundos" }
+      ]
+    },
+    {
+      "nivel": 3,
+      "etiqueta": "CIERRE // MOTOR LITE",
+      "palabras_clave_sup": ["1080x1920", "60 FPS"],
+      "modelo_3d": { "tipo": "cubo" },
+      "narracion": "Así se convierte código plano en geometría 3D en tiempo real para tus Shorts verticales.",
+      "keywords_cian": ["geometría", "Shorts"],
+      "tarjetas": [
+        { "label": "EDICIÓN", "value": "LITE", "sub": "Máx. 30 segundos" },
+        { "label": "CANAL", "value": "60 FPS", "sub": "Paleta cian #00F5D4" }
+      ]
+    }
+  ]
+}
